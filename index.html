@@ -1,1 +1,325 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube SL25 — AI Indian Sign Language Prototype</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 700; font-size: 18px; }
+    .badge {
+      font-size: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    main { max-width: 1040px; margin: 28px auto; padding: 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input[type="text"], input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .primary { background: var(--accent); color: #fff; }
+    .secondary { background: #e2e8f0; color: var(--ink); }
+    .lang-btn.active { outline: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .notice { font-size: 12px; color: var(--muted); margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); }
+    .status { padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .ready { background: #dcfce7; color: #166534; }
+    .translating { background: #fef3c7; color: #92400e; }
+    .waiting { background: #f1f5f9; color: #475569; }
+    .player-box {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .avatar-box {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .hidden { display: none; }
+    .caption {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    .arm-left { transform-origin: 110px 120px; transition: transform 0.35s ease; }
+    .arm-right { transform-origin: 190px 120px; transition: transform 0.35s ease; }
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      max-width: 640px;
+      width: 92%;
+      padding: 20px;
+    }
+    pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; overflow: auto; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">YouTube SL25 Prototype</div>
+    <div class="row">
+      <span class="badge">ISL Assistive Demo</span>
+      <button class="secondary" id="openPayloadBtn" type="button">API / JSON Payload</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" id="homeScreen">
+      <h1>Watch Videos in Indian Sign Language</h1>
+      <p style="color:var(--muted)">Paste a YouTube link, attach a permitted audio/video file, select the spoken language, and preview the simulated pipeline.</p>
+      <label for="videoUrl">YouTube Video Link</label>
+      <input id="videoUrl" type="text" value="https://www.youtube.com/watch?v=sample-water-cycle" />
+      <label for="mediaFile">Matching Audio/Video File (Permitted Source)</label>
+      <input id="mediaFile" type="file" accept="audio/*,video/*" />
+      <label>Spoken Language</label>
+      <div class="row" style="margin-bottom:18px;">
+        <button class="secondary lang-btn active" data-lang="en-IN" type="button">English (en-IN)</button>
+        <button class="secondary lang-btn" data-lang="hi-IN" type="button">Hindi (hi-IN)</button>
+        <button class="secondary" id="sampleBtn" type="button">Load Sample Lesson</button>
+      </div>
+      <button class="primary" id="startBtn" type="button">Start Processing</button>
+      <div class="notice">Illustrative academic prototype. Signing output is simulated and may contain errors; not a substitute for qualified interpreters.</div>
+    </section>
+
+    <section class="card hidden" id="progressScreen">
+      <h2>Processing Video Segments (Simulated WebSocket)</h2>
+      <p id="progressText" style="color:var(--muted)">Preparing buffer...</p>
+      <div style="height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+        <div id="progressBar" style="height:100%;width:15%;background:var(--accent);transition:width 0.4s;"></div>
+      </div>
+      <table>
+        <thead><tr><th>Time</th><th>Recognised Text</th><th>Status</th></tr></thead>
+        <tbody id="segmentRows"></tbody>
+      </table>
+      <div class="row" style="margin-top:18px;">
+        <button class="secondary" id="backHomeBtn" type="button">Back</button>
+        <button class="primary" id="openViewerBtn" type="button" disabled>Open Synchronized View</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="viewerScreen">
+      <div class="grid">
+        <div class="player-box">
+          <div>
+            <div style="font-size:12px;opacity:0.75;">EMBEDDED SAMPLE PLAYER</div>
+            <h2 style="margin:6px 0 0;">Sample Lesson: The Water Cycle</h2>
+          </div>
+          <div>
+            <div id="clockLabel" style="font-size:28px;font-weight:700;">00:00 / 00:20</div>
+            <div id="glossLabel" style="font-size:13px;color:#99f6e4;margin-top:6px;">ISL Gloss: WATER CYCLE START</div>
+          </div>
+        </div>
+        <div class="avatar-box">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">3D-STYLED ISL AVATAR</div>
+          <svg id="avatarSvg" viewBox="0 0 300 220" width="100%" height="210" aria-label="Animated ISL Avatar">
+            <circle cx="150" cy="56" r="28" fill="#fed7aa" />
+            <circle cx="140" cy="52" r="3" fill="#0f172a" />
+            <circle cx="160" cy="52" r="3" fill="#0f172a" />
+            <path d="M140 66 Q150 74 160 66" stroke="#0f172a" stroke-width="2.5" fill="none" />
+            <rect x="112" y="90" width="76" height="92" rx="18" fill="#0f766e" />
+            <g class="arm-left" id="leftArm">
+              <path d="M112 108 L64 138 L86 84" stroke="#fed7aa" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            </g>
+            <g class="arm-right" id="rightArm">
+              <path d="M188 108 L236 138 L214 84" stroke="#fed7aa" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="caption" id="captionBox">Today we will learn about the water cycle.</div>
+      <div class="row" style="margin-top:14px;">
+        <button class="primary" id="playPauseBtn" type="button">Pause</button>
+        <button class="secondary" id="speedBtn" type="button">Speed: 1.0x</button>
+        <button class="secondary" id="sizeBtn" type="button">Avatar Size: Normal</button>
+        <button class="secondary" id="restartBtn" type="button">Restart</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="payloadDialog">
+    <h3>Sample Job &amp; Segment Payload</h3>
+    <pre id="payloadJson"></pre>
+    <button class="secondary" id="closePayloadBtn" type="button">Close</button>
+  </dialog>
+
+  <script>
+    const segments = [
+      { start: 0, end: 5, time: "00:00", en: "Today we will learn about the water cycle.", hi: "आज हम जल चक्र के बारे में सीखेंगे।", gloss: "TODAY WATER-CYCLE LEARN", pose: [-18, 18] },
+      { start: 5, end: 10, time: "00:05", en: "Water evaporates from rivers and oceans.", hi: "नदियों और महासागरों से पानी वाष्पित होता है।", gloss: "RIVER OCEAN WATER EVAPORATE UP", pose: [-36, -12] },
+      { start: 10, end: 15, time: "00:10", en: "The vapour cools and forms clouds.", hi: "वाष्प ठंडी होकर बादल बनाती है।", gloss: "VAPOUR COOL CLOUD FORM", pose: [12, 34] },
+      { start: 15, end: 20, time: "00:15", en: "Water returns to the earth as rain.", hi: "बारिश के रूप में पानी पृथ्वी पर लौटता है।", gloss: "RAIN EARTH FALL", pose: [-24, 24] }
+    ];
+
+    let selectedLang = "en-IN";
+    let playing = true;
+    let speed = 1.0;
+    let simTime = 0;
+    let avatarLarge = false;
+
+    const homeScreen = document.getElementById("homeScreen");
+    const progressScreen = document.getElementById("progressScreen");
+    const viewerScreen = document.getElementById("viewerScreen");
+    const openViewerBtn = document.getElementById("openViewerBtn");
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedLang = btn.dataset.lang;
+      });
+    });
+
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      document.getElementById("videoUrl").value = "https://www.youtube.com/watch?v=water-cycle-en-hi";
+    });
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      homeScreen.classList.add("hidden");
+      progressScreen.classList.remove("hidden");
+      openViewerBtn.disabled = true;
+
+      const tbody = document.getElementById("segmentRows");
+      tbody.innerHTML = "";
+      segments.forEach((s, i) => {
+        const text = selectedLang === "hi-IN" ? `${s.hi} (${s.en})` : s.en;
+        tbody.innerHTML += `<tr id="row-${i}"><td>${s.time}</td><td>${text}</td><td><span class="status waiting" id="st-${i}">Waiting</span></td></tr>`;
+      });
+
+      let step = 0;
+      const timer = setInterval(() => {
+        if (step > 0) {
+          const prev = document.getElementById(`st-${step - 1}`);
+          prev.className = "status ready";
+          prev.textContent = "Ready";
+        }
+        if (step < segments.length) {
+          const cur = document.getElementById(`st-${step}`);
+          cur.className = "status translating";
+          cur.textContent = "Translating";
+          document.getElementById("progressBar").style.width = `${Math.round(((step + 1) / segments.length) * 100)}%`;
+          document.getElementById("progressText").textContent = `Streaming segment ${step + 1} of ${segments.length}...`;
+          step++;
+        } else {
+          clearInterval(timer);
+          document.getElementById("progressText").textContent = "Buffer ready. You can open the synchronized viewer.";
+          openViewerBtn.disabled = false;
+        }
+      }, 650);
+    });
+
+    document.getElementById("backHomeBtn").addEventListener("click", () => {
+      progressScreen.classList.add("hidden");
+      homeScreen.classList.remove("hidden");
+    });
+
+    openViewerBtn.addEventListener("click", () => {
+      progressScreen.classList.add("hidden");
+      viewerScreen.classList.remove("hidden");
+      simTime = 0;
+      playing = true;
+    });
+
+    setInterval(() => {
+      if (viewerScreen.classList.contains("hidden") || !playing) return;
+      simTime = (simTime + 0.25 * speed) % 20;
+      const sec = Math.floor(simTime);
+      document.getElementById("clockLabel").textContent = `00:${String(sec).padStart(2, "0")} / 00:20`;
+      const seg = segments.find((s) => simTime >= s.start && simTime < s.end) || segments[0];
+      document.getElementById("glossLabel").textContent = `ISL Gloss: ${seg.gloss}`;
+      document.getElementById("captionBox").textContent = selectedLang === "hi-IN" ? `${seg.hi} — ${seg.en}` : seg.en;
+      const wave = Math.sin(simTime * 5) * 8;
+      document.getElementById("leftArm").style.transform = `rotate(${seg.pose[0] + wave}deg)`;
+      document.getElementById("rightArm").style.transform = `rotate(${seg.pose[1] - wave}deg)`;
+    }, 250);
+
+    document.getElementById("playPauseBtn").addEventListener("click", (e) => {
+      playing = !playing;
+      e.target.textContent = playing ? "Pause" : "Play";
+    });
+    document.getElementById("speedBtn").addEventListener("click", (e) => {
+      speed = speed === 1.0 ? 1.5 : speed === 1.5 ? 0.75 : 1.0;
+      e.target.textContent = `Speed: ${speed.toFixed(1)}x`;
+    });
+    document.getElementById("sizeBtn").addEventListener("click", (e) => {
+      avatarLarge = !avatarLarge;
+      document.getElementById("avatarSvg").style.height = avatarLarge ? "270px" : "210px";
+      e.target.textContent = avatarLarge ? "Avatar Size: Large" : "Avatar Size: Normal";
+    });
+    document.getElementById("restartBtn").addEventListener("click", () => { simTime = 0; });
+
+    const dialog = document.getElementById("payloadDialog");
+    document.getElementById("openPayloadBtn").addEventListener("click", () => {
+      document.getElementById("payloadJson").textContent = JSON.stringify({
+        job_id: "job_sl25_sample_01",
+        language: selectedLang,
+        transport: "REST + WebSocket",
+        segments
+      }, null, 2);
+      dialog.showModal();
+    });
+    document.getElementById("closePayloadBtn").addEventListener("click", () => dialog.close());
+  </script>
+</body>
+</html>
