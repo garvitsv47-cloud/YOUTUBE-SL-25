@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,23 +6,31 @@
   <title>YouTube SL25 — AI Indian Sign Language Prototype</title>
   <style>
     :root {
-      --bg: #f6f8fb;
+      --bg: #f4f7fb;
       --card: #ffffff;
       --ink: #0f172a;
       --muted: #475569;
       --line: #e2e8f0;
       --accent: #0f766e;
+      --accent-2: #0284c7;
       --accent-soft: #ccfbf1;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(15, 118, 110, 0.10), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(2, 132, 199, 0.10), transparent 38%),
+        var(--bg);
       color: var(--ink);
     }
     header {
-      background: var(--card);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.88);
       border-bottom: 1px solid var(--line);
       padding: 14px 24px;
       display: flex;
@@ -32,47 +39,146 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .brand { font-weight: 700; font-size: 18px; }
+    .brand { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
     .badge {
       font-size: 12px;
       background: var(--accent-soft);
       color: var(--accent);
       padding: 4px 10px;
       border-radius: 999px;
-      font-weight: 600;
+      font-weight: 700;
     }
-    main { max-width: 1040px; margin: 28px auto; padding: 0 20px; }
+    main { max-width: 1080px; margin: 28px auto; padding: 0 20px 40px; }
     .card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 24px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
     }
-    .grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; }
-    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
-    input[type="text"], input[type="file"] {
-      width: 100%;
-      padding: 10px 12px;
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (max-width: 880px) { .hero-grid { grid-template-columns: 1fr; } }
+    h1 { margin: 0 0 10px; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.12; letter-spacing: -0.03em; }
+    .lead { color: var(--muted); margin: 0 0 18px; font-size: 15px; line-height: 1.55; }
+
+    /* Interactive 3D Stage */
+    .stage-wrap { perspective: 1000px; }
+    .stage-3d {
+      background: linear-gradient(155deg, #0f172a 0%, #134e4a 60%, #0369a1 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+    .stage-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; opacity: 0.9; }
+    .stage-pill {
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .gloss-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .chip {
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .chip:hover, .chip.active { background: #fff; color: #0f172a; transform: translateY(-1px); }
+
+    /* Pipeline Strip */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 20px 0 6px;
+    }
+    @media (max-width: 720px) { .pipeline { grid-template-columns: repeat(2, 1fr); } }
+    .step-btn {
+      text-align: left;
+      background: #f8fafc;
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .step-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+    .step-num { font-size: 11px; font-weight: 700; color: var(--accent); }
+    .step-name { font-size: 13px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+    .pipeline-note {
+      font-size: 13px;
+      color: var(--muted);
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 20px;
+    }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
       font-size: 14px;
       margin-bottom: 14px;
+      background: #fff;
     }
+    .dropzone {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+      margin-bottom: 14px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     button {
       border: 0;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 10px 16px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.14s, opacity 0.14s;
     }
+    button:active { transform: scale(0.98); }
     .primary { background: var(--accent); color: #fff; }
     .secondary { background: #e2e8f0; color: var(--ink); }
     .lang-btn.active { outline: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent); }
     .notice { font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .hero-avatar { animation: floatIdle 3.2s ease-in-out infinite; }
+    .arm-left { transform-origin: 112px 108px; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .arm-right { transform-origin: 188px 108px; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
     table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
     th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); }
     .status { padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
@@ -97,50 +203,99 @@
       text-align: center;
     }
     .hidden { display: none; }
-    .caption {
-      margin-top: 14px;
-      padding: 12px 14px;
-      background: #f1f5f9;
-      border-radius: 8px;
-      font-size: 15px;
-    }
-    .arm-left { transform-origin: 110px 120px; transition: transform 0.35s ease; }
-    .arm-right { transform-origin: 190px 120px; transition: transform 0.35s ease; }
-    dialog {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      max-width: 640px;
-      width: 92%;
-      padding: 20px;
-    }
+    .caption { margin-top: 14px; padding: 12px 14px; background: #f1f5f9; border-radius: 8px; font-size: 15px; }
+    dialog { border: 1px solid var(--line); border-radius: 12px; max-width: 640px; width: 92%; padding: 20px; }
     pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; overflow: auto; font-size: 12px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-avatar, .stage-3d { animation: none; transition: none; }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">YouTube SL25 Prototype</div>
     <div class="row">
-      <span class="badge">ISL Assistive Demo</span>
+      <span class="badge">Interactive 3D ISL Demo</span>
       <button class="secondary" id="openPayloadBtn" type="button">API / JSON Payload</button>
     </div>
   </header>
 
   <main>
     <section class="card" id="homeScreen">
-      <h1>Watch Videos in Indian Sign Language</h1>
-      <p style="color:var(--muted)">Paste a YouTube link, attach a permitted audio/video file, select the spoken language, and preview the simulated pipeline.</p>
-      <label for="videoUrl">YouTube Video Link</label>
-      <input id="videoUrl" type="text" value="https://www.youtube.com/watch?v=sample-water-cycle" />
-      <label for="mediaFile">Matching Audio/Video File (Permitted Source)</label>
-      <input id="mediaFile" type="file" accept="audio/*,video/*" />
-      <label>Spoken Language</label>
-      <div class="row" style="margin-bottom:18px;">
-        <button class="secondary lang-btn active" data-lang="en-IN" type="button">English (en-IN)</button>
-        <button class="secondary lang-btn" data-lang="hi-IN" type="button">Hindi (hi-IN)</button>
-        <button class="secondary" id="sampleBtn" type="button">Load Sample Lesson</button>
+      <div class="hero-grid">
+        <div>
+          <span class="badge" style="display:inline-block;margin-bottom:10px;">B.Tech AIML · Assistive Prototype</span>
+          <h1>Watch Videos in Indian Sign Language</h1>
+          <p class="lead">Paste a YouTube link, attach a permitted audio/video file, explore the 5-stage AI pipeline, and preview time-aligned ISL motion.</p>
+
+          <label for="videoUrl">YouTube Video Link</label>
+          <input id="videoUrl" type="text" value="https://www.youtube.com/watch?v=sample-water-cycle" />
+
+          <div class="dropzone" id="dropzone">
+            <label for="mediaFile" style="margin-bottom:4px;">Matching Audio/Video File (Permitted Source — Drag &amp; Drop or Browse)</label>
+            <input id="mediaFile" type="file" accept="audio/*,video/*" />
+            <div id="fileMeta" style="font-size:12px;color:var(--muted);">No local file attached yet (optional for sample simulation).</div>
+          </div>
+
+          <label>Spoken Language &amp; Presets</label>
+          <div class="row" style="margin-bottom:16px;">
+            <button class="secondary lang-btn active" data-lang="en-IN" type="button">English (en-IN)</button>
+            <button class="secondary lang-btn" data-lang="hi-IN" type="button">Hindi (hi-IN)</button>
+            <button class="secondary" id="sampleBtn" type="button">Load Sample Lesson</button>
+          </div>
+          <button class="primary" id="startBtn" type="button">Start Processing</button>
+          <div class="notice">Illustrative academic prototype. Signing output is simulated and may contain errors; not a substitute for qualified interpreters.</div>
+        </div>
+
+        <div class="stage-wrap">
+          <div class="stage-3d" id="stage3d">
+            <div class="stage-top">
+              <strong>3D Pose Preview</strong>
+              <span class="stage-pill" id="stageGlossBadge">GLOSS: WATER-CYCLE</span>
+            </div>
+            <svg class="hero-avatar" viewBox="0 0 300 200" width="100%" height="185" aria-label="Interactive ISL Avatar Preview">
+              <circle cx="150" cy="48" r="24" fill="#fed7aa" />
+              <path d="M126 44 Q150 18 174 44" fill="#0f172a" />
+              <circle cx="141" cy="46" r="2.8" fill="#0f172a" />
+              <circle cx="159" cy="46" r="2.8" fill="#0f172a" />
+              <path d="M141 58 Q150 65 159 58" stroke="#0f172a" stroke-width="2.4" fill="none" />
+              <rect x="114" y="80" width="72" height="86" rx="18" fill="#14b8a6" />
+              <g class="arm-left" id="heroLeftArm">
+                <path d="M114 100 L66 132 L86 78" stroke="#fed7aa" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              </g>
+              <g class="arm-right" id="heroRightArm">
+                <path d="M186 100 L234 132 L214 78" stroke="#fed7aa" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              </g>
+            </svg>
+            <div class="gloss-chips" role="group" aria-label="Test ISL sign poses">
+              <button class="chip active" type="button" data-gloss="WATER-CYCLE" data-pose="-18,18">Water Cycle</button>
+              <button class="chip" type="button" data-gloss="EVAPORATE-UP" data-pose="-44,-14">Evaporate</button>
+              <button class="chip" type="button" data-gloss="CLOUD-FORM" data-pose="14,38">Clouds</button>
+              <button class="chip" type="button" data-gloss="RAIN-FALL" data-pose="-26,28">Rain</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <button class="primary" id="startBtn" type="button">Start Processing</button>
-      <div class="notice">Illustrative academic prototype. Signing output is simulated and may contain errors; not a substitute for qualified interpreters.</div>
+
+      <div class="pipeline" role="tablist" aria-label="System pipeline stages">
+        <button class="step-btn active" type="button" data-note="1. Input & Validation: Extracts YouTube ID, checks permitted audio/video upload, and creates a MongoDB job.">
+          <div class="step-num">STAGE 01</div><div class="step-name">Link &amp; File</div>
+        </button>
+        <button class="step-btn" type="button" data-note="2. Speech-to-Text: Uses Google Speech-to-Text (en-IN / hi-IN) with word timestamps; design targets <20% EN WER and <25% HI WER.">
+          <div class="step-num">STAGE 02</div><div class="step-name">ASR Timing</div>
+        </button>
+        <button class="step-btn" type="button" data-note="3. Language Prep: Normalizes fillers/numbers and translates Hindi into English before sign-sequence generation.">
+          <div class="step-num">STAGE 03</div><div class="step-name">Normalize/EN</div>
+        </button>
+        <button class="step-btn" type="button" data-note="4. Transformer Model: Maps text to pose tokens with fingerspelling and isolated-sign fallbacks on low confidence.">
+          <div class="step-num">STAGE 04</div><div class="step-name">Transformer</div>
+        </button>
+        <button class="step-btn" type="button" data-note="5. Sync & Cache: Streams segments via WebSocket, retargets to a 3D avatar, and caches results by video ID + model version.">
+          <div class="step-num">STAGE 05</div><div class="step-name">3D Avatar</div>
+        </button>
+      </div>
+      <div class="pipeline-note" id="pipelineNote">1. Input &amp; Validation: Extracts YouTube ID, checks permitted audio/video upload, and creates a MongoDB job.</div>
     </section>
 
     <section class="card hidden" id="progressScreen">
@@ -168,7 +323,7 @@
           </div>
           <div>
             <div id="clockLabel" style="font-size:28px;font-weight:700;">00:00 / 00:20</div>
-            <div id="glossLabel" style="font-size:13px;color:#99f6e4;margin-top:6px;">ISL Gloss: WATER CYCLE START</div>
+            <div id="glossLabel" style="font-size:13px;color:#99f6e4;margin-top:6px;">ISL Gloss: TODAY WATER-CYCLE LEARN</div>
           </div>
         </div>
         <div class="avatar-box">
@@ -194,6 +349,7 @@
         <button class="secondary" id="speedBtn" type="button">Speed: 1.0x</button>
         <button class="secondary" id="sizeBtn" type="button">Avatar Size: Normal</button>
         <button class="secondary" id="restartBtn" type="button">Restart</button>
+        <button class="secondary" id="viewerHomeBtn" type="button">Home</button>
       </div>
     </section>
   </main>
@@ -222,6 +378,53 @@
     const progressScreen = document.getElementById("progressScreen");
     const viewerScreen = document.getElementById("viewerScreen");
     const openViewerBtn = document.getElementById("openViewerBtn");
+
+    // 3D pointer tilt
+    const stage3d = document.getElementById("stage3d");
+    stage3d.addEventListener("mousemove", (e) => {
+      const r = stage3d.getBoundingClientRect();
+      const rx = ((e.clientY - r.top) / r.height - 0.5) * -12;
+      const ry = ((e.clientX - r.left) / r.width - 0.5) * 14;
+      stage3d.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+    });
+    stage3d.addEventListener("mouseleave", () => { stage3d.style.transform = "rotateX(0deg) rotateY(0deg)"; });
+
+    // Interactive gloss chips
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        const [l, r] = chip.dataset.pose.split(",").map(Number);
+        document.getElementById("heroLeftArm").style.transform = `rotate(${l}deg)`;
+        document.getElementById("heroRightArm").style.transform = `rotate(${r}deg)`;
+        document.getElementById("stageGlossBadge").textContent = `GLOSS: ${chip.dataset.gloss}`;
+      });
+    });
+
+    // Pipeline stage selector
+    document.querySelectorAll(".step-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".step-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("pipelineNote").textContent = btn.dataset.note;
+      });
+    });
+
+    // File dropzone feedback
+    const dropzone = document.getElementById("dropzone");
+    const mediaFile = document.getElementById("mediaFile");
+    const fileMeta = document.getElementById("fileMeta");
+    const showFile = (file) => {
+      if (!file) return;
+      fileMeta.textContent = `Attached: ${file.name} (${(file.size / 1048576).toFixed(2)} MB)`;
+    };
+    mediaFile.addEventListener("change", (e) => showFile(e.target.files[0]));
+    ["dragenter", "dragover"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("dragover"); }));
+    ["dragleave", "drop"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); }));
+    dropzone.addEventListener("drop", (e) => {
+      const f = e.dataTransfer.files[0];
+      if (f) { mediaFile.files = e.dataTransfer.files; showFile(f); }
+    });
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -271,6 +474,11 @@
 
     document.getElementById("backHomeBtn").addEventListener("click", () => {
       progressScreen.classList.add("hidden");
+      homeScreen.classList.remove("hidden");
+    });
+
+    document.getElementById("viewerHomeBtn").addEventListener("click", () => {
+      viewerScreen.classList.add("hidden");
       homeScreen.classList.remove("hidden");
     });
 
